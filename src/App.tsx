@@ -40,14 +40,16 @@ import {
   type GameState,
 } from './engine/notation';
 import CheckersView from './checkers/CheckersView';
+import TamerlaneView from './tamerlane/TamerlaneView';
 import './App.css';
 
-type GameTab = 'chess' | 'checkers';
+type GameTab = 'chess' | 'checkers' | 'tamerlane';
+const TAB_LABELS: Record<GameTab, string> = { chess: 'Chess', checkers: 'Checkers', tamerlane: 'Tamerlane' };
 const TAB_KEY = 'chess-solver-tab';
 function initialTab(): GameTab {
   const fromUrl = new URLSearchParams(location.search).get('game');
   const v = fromUrl ?? localStorage.getItem(TAB_KEY);
-  return v === 'checkers' ? 'checkers' : 'chess';
+  return v === 'checkers' || v === 'tamerlane' ? v : 'chess';
 }
 
 function tacticsFor(fen: string, move: string): TacticalMotif[] {
@@ -420,7 +422,7 @@ export default function App() {
           Chess Solver
         </h1>
         <div className="game-tabs" role="tablist" aria-label="Game">
-          {(['chess', 'checkers'] as const).map((t) => (
+          {(['chess', 'checkers', 'tamerlane'] as const).map((t) => (
             <button
               key={t}
               role="tab"
@@ -428,7 +430,7 @@ export default function App() {
               className={`game-tab${tab === t ? ' game-tab-active' : ''}`}
               onClick={() => setTab(t)}
             >
-              {t === 'chess' ? 'Chess' : 'Checkers'}
+              {TAB_LABELS[t]}
             </button>
           ))}
         </div>
@@ -474,7 +476,14 @@ export default function App() {
       )}
 
       <main className="app-main" style={{ '--analysis-h': `${analysisHeight(boardWidth)}px` } as React.CSSProperties}>
-        {tab === 'checkers' ? (
+        {tab === 'tamerlane' ? (
+          <TamerlaneView
+            boardWidth={boardWidth}
+            thinkTimeSec={thinkTimeSec}
+            multiPV={multiPV}
+            onMultiPVChange={setMultiPV}
+          />
+        ) : tab === 'checkers' ? (
           <CheckersView
             boardWidth={boardWidth}
             thinkTimeSec={thinkTimeSec}

@@ -235,6 +235,39 @@ button.ck-sq:hover:not(:disabled) { background: var(--sq-dark); filter: brightne
 .ck-ellipsis { color: var(--text-muted); }
 /* Black is the side at the top in checkers, so the bar's dark part is Black's share. */
 
+/* ---------- tamerlane ---------- */
+.tm-board { display: grid; }
+.tm-void { background: transparent; }
+.tm-sq { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; }
+button.tm-sq { padding: 0; margin: 0; border: none; border-radius: 0; background: var(--sq-light); box-shadow: inset 0 0 0 0.5px var(--sq-dark); cursor: pointer; clip-path: none; }
+button.tm-sq::after { display: none; }
+button.tm-sq:hover:not(:disabled) { background: var(--sq-light); filter: brightness(1.05); transform: none; }
+button.tm-citadel { background: var(--sq-dark); box-shadow: inset 0 0 0 2px var(--board-frame-edge); }
+button.tm-citadel:hover:not(:disabled) { background: var(--sq-dark); }
+.tm-citadel-mark { position: absolute; width: 46%; height: 46%; fill: var(--sq-coord-dark); opacity: 0.55; pointer-events: none; }
+.tm-hl { box-shadow: inset 0 0 0 999px var(--sq-hl) !important; }
+.tm-selected { box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 999px var(--sq-hl) !important; }
+.tm-coord { position: absolute; font-family: var(--font); font-weight: 700; line-height: 1; color: var(--sq-coord-light); opacity: 0.85; pointer-events: none; }
+.tm-rank { top: 3px; left: 3px; }
+.tm-file { bottom: 2px; right: 3px; }
+.tm-target { position: absolute; width: 26%; height: 26%; border-radius: 50%; background: var(--accent); opacity: 0.75; box-shadow: 0 0 0 3px var(--surface-solid); pointer-events: none; }
+.tm-target-capture { width: 84%; height: 84%; background: transparent; border: 3px solid var(--accent); box-shadow: none; }
+.tm-piece { display: block; pointer-events: none; filter: var(--pc-filter); }
+.tm-palette { display: flex; flex-direction: column; gap: 6px; }
+.tm-palette-head { align-items: center; }
+.tm-tool-row { flex-wrap: wrap; gap: 4px; }
+.piece-btn.tm-tool { width: 38px; height: 38px; padding: 2px; }
+.tm-rules { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 19; width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 100px); display: flex; flex-direction: column;
+  padding: 14px 16px; background: var(--surface-solid); border: var(--border-w) solid var(--surface-border); border-radius: var(--corner-card); box-shadow: var(--shadow-1), 0 12px 32px rgb(0 0 0 / 0.25); }
+.tm-rules-body { overflow-y: auto; padding-right: 6px; margin-top: 8px; font-size: 0.9rem; line-height: 1.45; }
+.tm-rules-body h3 { margin: 14px 0 4px; font-size: 1rem; }
+.tm-rules-body ul { margin: 0; padding-left: 1.2em; }
+.tm-rules-body li { margin: 3px 0; }
+.tm-rules-source { color: var(--text-muted); font-size: 0.84rem; }
+.tm-rules-pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px 14px; margin-top: 10px; }
+.tm-rules-piece { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
+.tm-rules-icon { flex: none; width: 34px; height: 34px; }
+
 /* ---------- tour ---------- */
 .tour-target { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--corner-card); }
 .tour-card { position: fixed; right: 22px; bottom: 22px; z-index: 20; width: min(360px, calc(100vw - 44px)); padding: 14px 16px;

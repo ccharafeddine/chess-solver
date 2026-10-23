@@ -596,7 +596,8 @@ function cellOf(token: string): number {
   return upper ? t : -t;
 }
 
-export function parseFen(text: string): FenResult {
+/** Reads position text. With check false it skips the sanity checks (for half-built setups). */
+export function parseFen(text: string, check = true): FenResult {
   const parts = text.trim().split(/\s+/);
   const rows = parts[0]?.split('/') ?? [];
   if (rows.length !== RANKS) return { ok: false, error: 'The position needs 10 ranks separated by "/".' };
@@ -631,7 +632,7 @@ export function parseFen(text: string): FenResult {
     if (!v) return { ok: false, error: `"${c}" is not a piece code.` };
     p.board[sqr] = v;
   }
-  return validate(p);
+  return check ? validate(p) : { ok: true, value: p };
 }
 
 /** Sanity checks for typed or edited positions. */
