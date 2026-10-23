@@ -7,9 +7,9 @@ import type { WireLine, WorkerReply } from './tamerlane.worker';
 import {
   ADVKING, CAMEL, ELEPHANT, ENGINE, GENERAL, GIRAFFE, KING, KNIGHT, PICKET, PRINCE, ROOK, VIZIER,
   P_CAMEL, P_ELEPHANT, P_ENGINE, P_GENERAL, P_GIRAFFE, P_KING, P_KNIGHT, P_PICKET, P_ROOK, P_VIZIER,
-  PP_FRESH, PP_SECOND, PP_THIRD, PP_WAITING, BLACK, WHITE, START_FEN, B_CITADEL, W_CITADEL,
-  applyMove, gameResult, generateMoves, inCheck, isPawnType, moveNotation, parseFen, rankOf, startPosition, toFen,
-  type Move, type Position, type Side,
+  PP_FRESH, PP_SECOND, PP_THIRD, PP_WAITING, BLACK, WHITE, B_CITADEL, W_CITADEL, ARRAY_LABEL, DEFAULT_ARRAY, START_ARRAYS,
+  applyMove, gameResult, generateMoves, inCheck, isPawnType, moveNotation, parseFen, rankOf, startFen, startPosition, toFen,
+  type Move, type Position, type Side, type StartArray,
 } from './rules';
 import { positionKey } from './search';
 import { TAMERLANE_TOUR } from './tour';
@@ -17,7 +17,19 @@ import { RULE_SECTIONS, RULE_SOURCE } from './rulesText';
 
 const RANK_LABELS = ['Best', '2nd', '3rd', '4th', '5th'];
 const LINE_CHOICES = [1, 3, 5];
-const KINGS_ONLY = '5k5/11/11/11/11/11/11/11/5K5/11 w wb -,-';
+const kingsOnly = (array: StartArray) => `5k5/11/11/11/11/11/11/11/5K5/11 w wb -,- ${array}`;
+const SETUP_KEY = 'chess-solver-tamerlane-setup';
+const SETUP_NOTE: Record<StartArray, string> = {
+  masculine: 'Standard. The best-known array (Bland 1850), the one chessvariants.com and Wikipedia show.',
+  feminine: 'Bland\u2019s second array: king, general and vizier on the back rank, pawn of kings on f2.',
+  third: 'From Ibn Arabshah\u2019s manuscripts: like the feminine, with war engines and pickets swapped.',
+};
+function savedSetup(): StartArray {
+  try {
+    const v = localStorage.getItem(SETUP_KEY);
+    return START_ARRAYS.includes(v as StartArray) ? (v as StartArray) : DEFAULT_ARRAY;
+  } catch { return DEFAULT_ARRAY; }
+}
 
 const PIECE_TOOLS = [KING, PRINCE, ADVKING, GENERAL, VIZIER, GIRAFFE, PICKET, KNIGHT, ROOK, ELEPHANT, CAMEL, ENGINE];
 const PAWN_TOOLS = [P_KING, P_GENERAL, P_VIZIER, P_GIRAFFE, P_PICKET, P_KNIGHT, P_ROOK, P_ELEPHANT, P_CAMEL, P_ENGINE, PP_FRESH, PP_WAITING, PP_SECOND, PP_THIRD];
@@ -50,7 +62,8 @@ interface Props {
 }
 
 export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMultiPVChange }: Props) {
-  const [game, setGame] = useState<Game>({ startFen: START_FEN, moves: [], cursor: 0 });
+  const [game, setGame] = useState<Game>(() => ({ startFen: startFen(savedSetup()), moves: [], cursor: 0 }));
+  const [pendingSetup, setPendingSetup] = useState<StartArray | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [tool, setTool] = useState<number | 'remove' | null>(null);
@@ -60,7 +73,7 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
   const [showHints, setShowHints] = useState(false);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [hover, setHover] = useState<number[]>([]);
-  const [fenDraft, setFenDraft] = useState<{ base: string; text: string }>({ base: START_FEN, text: START_FEN });
+  const [fenDraft, setFenDraft] = useState<{ base: string; text: string }>(() => ({ base: game.startFen, text: game.startFen }));
   const [fenError, setFenError] = useState<string | null>(null);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -177,6 +190,21 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
     setGame((g) => ({ ...g, cursor: Math.max(0, Math.min(g.moves.length, cursor)) }));
     setSelected(null);
   };
+  // ---------- starting setup ----------
+  const applySetup = (array: StartArray) => {
+    try { localStorage.setItem(SETUP_KEY, array); } catch { /* private mode: not remembered */ }
+    loadPosition(startPosition(array));
+    setTool(null);
+    setPendingSetup(null);
+  };
+  const chooseSetup = (array: StartArray) => {
+    if (array === pos.array && game.moves.length === 0 && game.startFen === startFen(array)) return;
+    // Nothing to lose when the board is still the untouched start of the current setup.
+    const untouched = game.moves.length === 0 && game.startFen === startFen(pos.array);
+    if (untouched) applySetup(array);
+    else setPendingSetup(array);
+  };
+
   const startPlay = (side: Side) => {
     setMode('play');
     setHumanSide(side);
@@ -260,8 +288,8 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
             Flip
           </button>
           <button className="control-btn" id="tm-undo" onClick={undo} disabled={game.cursor === 0}>Undo</button>
-          <button className="control-btn" onClick={() => { setMode('analyze'); loadFen(START_FEN); }}>Reset</button>
-          <button className="control-btn" onClick={() => { setMode('analyze'); loadFen(KINGS_ONLY); }} title="Leave only the two kings">Clear</button>
+          <button className="control-btn" onClick={() => { setMode('analyze'); loadFen(startFen(pos.array)); }} title="Back to the start of the current setup">Reset</button>
+          <button className="control-btn" onClick={() => { setMode('analyze'); loadFen(kingsOnly(pos.array)); }} title="Leave only the two kings">Clear</button>
         </div>
         <div className="piece-selector tm-palette" id="tm-palette">
           <div className="piece-row tm-palette-head">
@@ -378,6 +406,24 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
         </div>
 
         <section className="notation-panel" aria-label="Position and game">
+          <div className="tm-setup-row" id="tm-setup">
+            <div className="notation-label">Starting setup</div>
+            <div className="lines-selector" role="radiogroup" aria-label="Starting setup">
+              {START_ARRAYS.map((a) => (
+                <button
+                  key={a}
+                  role="radio"
+                  aria-checked={pos.array === a}
+                  className={`lines-btn ck-mode-btn ${pos.array === a ? 'lines-btn-active' : ''}`}
+                  onClick={() => chooseSetup(a)}
+                  title={SETUP_NOTE[a]}
+                >
+                  {a === 'masculine' ? 'Masculine' : a === 'feminine' ? 'Feminine' : 'Third'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="tm-setup-note">{SETUP_NOTE[pos.array]}</p>
           <div className="notation-label">Position</div>
           <form className="fen-row" onSubmit={(e) => { e.preventDefault(); loadFen(fenDraft.text); }}>
             <input
@@ -441,6 +487,21 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
                 <ul>{sec.items.map((it, i) => <li key={i}>{it}</li>)}</ul>
               </section>
             ))}
+          </div>
+        </div>
+      )}
+
+      {pendingSetup && (
+        <div className="tour-card tm-confirm" role="alertdialog" aria-label="Change the starting setup">
+          <div className="tour-head">
+            <span className="card-label">Starting setup</span>
+            <button className="icon-btn tour-close" onClick={() => setPendingSetup(null)} aria-label="Keep the current game">×</button>
+          </div>
+          <h3>Start a new game from the {ARRAY_LABEL[pendingSetup]} setup?</h3>
+          <p>This resets the board and clears the moves of the current game.</p>
+          <div className="tour-actions">
+            <button className="control-btn" onClick={() => setPendingSetup(null)}>Cancel</button>
+            <button className="control-btn primary" onClick={() => applySetup(pendingSetup)}>Start new game</button>
           </div>
         </div>
       )}

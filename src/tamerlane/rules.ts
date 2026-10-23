@@ -42,9 +42,9 @@ export type StartArray = 'masculine' | 'feminine' | 'third';
 export const START_ARRAYS: StartArray[] = ['masculine', 'feminine', 'third'];
 export const DEFAULT_ARRAY: StartArray = 'masculine';
 export const ARRAY_LABEL: Record<StartArray, string> = {
-  masculine: 'Masculine (standard)',
-  feminine: 'Feminine',
-  third: 'Third (Arabshah)',
+  masculine: 'masculine',
+  feminine: 'feminine',
+  third: 'third (Arabshah)',
 };
 
 /** kind: 0 normal, 1 king swap, 2 pawn-of-pawns jump. */

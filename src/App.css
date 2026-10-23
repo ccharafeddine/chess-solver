@@ -257,6 +257,9 @@ button.tm-citadel:hover:not(:disabled) { background: var(--sq-dark); }
 .tm-palette-head { align-items: center; }
 .tm-tool-row { flex-wrap: wrap; gap: 4px; }
 .piece-btn.tm-tool { width: 38px; height: 38px; padding: 2px; }
+.tm-setup-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tm-setup-note { margin: 4px 0 10px; color: var(--text-muted); font-size: 0.8rem; line-height: 1.35; min-height: 2.7em; }
+.tm-confirm { z-index: 21; }
 .tm-rules { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 19; width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 100px); display: flex; flex-direction: column;
   padding: 14px 16px; background: var(--surface-solid); border: var(--border-w) solid var(--surface-border); border-radius: var(--corner-card); box-shadow: var(--shadow-1), 0 12px 32px rgb(0 0 0 / 0.25); }
 .tm-rules-body { overflow-y: auto; padding-right: 6px; margin-top: 8px; font-size: 0.9rem; line-height: 1.45; }
