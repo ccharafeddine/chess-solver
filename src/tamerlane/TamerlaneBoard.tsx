@@ -1,10 +1,12 @@
 import { TamerlanePiece } from './TamerlanePiece';
-import { pieceTitle } from './format';
+import { isDarkSquare, pieceTitle } from './format';
 import { B_CITADEL, W_CITADEL, sqc, squareName } from './rules';
 
 interface Props {
   board: Int8Array;
   flipped: boolean;
+  /** Two-tone squares. The historical board is plain (uncheckered), which stays the default. */
+  checkered?: boolean;
   boardWidth: number;
   selected: number | null;
   targets: number[];
@@ -19,7 +21,7 @@ const FILES = 'abcdefghijk';
  * 11 x 10 board with a citadel column on each side: Black's citadel sits left
  * of a9 and White's right of k2. Flipped turns the whole picture around.
  */
-export default function TamerlaneBoard({ board, flipped, boardWidth, selected, targets, lastMove, hint, onSquareClick }: Props) {
+export default function TamerlaneBoard({ board, flipped, checkered = false, boardWidth, selected, targets, lastMove, hint, onSquareClick }: Props) {
   const sqSize = Math.floor(boardWidth / 13);
   const cells: React.ReactNode[] = [];
   for (let i = 0; i < 10; i++) {
@@ -30,8 +32,11 @@ export default function TamerlaneBoard({ board, flipped, boardWidth, selected, t
       if (s < 0) { cells.push(<div key={`${i}-${j}`} className="tm-void" />); continue; }
       const citadel = s === W_CITADEL || s === B_CITADEL;
       const v = board[s];
+      // a1 is a dark square, as on a chess board; the citadels sit outside the pattern.
+      const dark = checkered && !citadel && isDarkSquare(file, rank);
       const cls = [
         'tm-sq',
+        dark ? 'tm-dark' : '',
         citadel ? `tm-citadel ${s === W_CITADEL ? 'tm-citadel-w' : 'tm-citadel-b'}` : '',
         lastMove.includes(s) || hint.includes(s) ? 'tm-hl' : '',
         selected === s ? 'tm-selected' : '',
@@ -55,7 +60,7 @@ export default function TamerlaneBoard({ board, flipped, boardWidth, selected, t
     }
   }
   return (
-    <div className="board-frame tm-frame" style={{ width: sqSize * 13 + 24 }}>
+    <div className={`board-frame tm-frame${checkered ? ' tm-checkered' : ''}`} style={{ width: sqSize * 13 + 24 }}>
       <div className="tm-board" style={{ width: sqSize * 13, height: sqSize * 10, gridTemplateColumns: `repeat(13, ${sqSize}px)`, gridTemplateRows: `repeat(10, ${sqSize}px)` }} role="grid" aria-label="Tamerlane chess board">
         {cells}
       </div>

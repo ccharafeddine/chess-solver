@@ -243,6 +243,14 @@ button.tm-sq { padding: 0; margin: 0; border: none; border-radius: 0; background
 button.tm-sq::after { display: none; }
 button.tm-sq:hover:not(:disabled) { background: var(--sq-light); filter: brightness(1.05); transform: none; }
 button.tm-citadel { background: var(--sq-dark); box-shadow: inset 0 0 0 2px var(--board-frame-edge); }
+/* Checkered board style: two-tone squares from the theme. Citadels already use the dark tone,
+   so here they get a hatched fill and a heavier edge to stay distinct from ordinary dark squares. */
+button.tm-sq.tm-dark, button.tm-sq.tm-dark:hover:not(:disabled) { background: var(--sq-dark); }
+.tm-dark .tm-coord { color: var(--sq-coord-dark); }
+.tm-checkered button.tm-citadel, .tm-checkered button.tm-citadel:hover:not(:disabled) {
+  background: repeating-linear-gradient(135deg, var(--sq-dark) 0 5px, color-mix(in srgb, var(--sq-dark) 55%, var(--sq-light)) 5px 10px);
+  box-shadow: inset 0 0 0 3px var(--board-frame-edge), inset 0 0 0 5px var(--sq-light); }
+.tm-checkered .tm-citadel-mark { fill: var(--sq-coord-dark); opacity: 0.8; }
 button.tm-citadel:hover:not(:disabled) { background: var(--sq-dark); }
 .tm-citadel-mark { position: absolute; width: 46%; height: 46%; fill: var(--sq-coord-dark); opacity: 0.55; pointer-events: none; }
 .tm-hl { box-shadow: inset 0 0 0 999px var(--sq-hl) !important; }
@@ -259,6 +267,7 @@ button.tm-citadel:hover:not(:disabled) { background: var(--sq-dark); }
 .piece-btn.tm-tool { width: 38px; height: 38px; padding: 2px; }
 .tm-setup-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .tm-setup-note { margin: 4px 0 10px; color: var(--text-muted); font-size: 0.8rem; line-height: 1.35; min-height: 2.7em; }
+.tm-style-row { margin-bottom: 10px; }
 .tm-confirm { z-index: 21; }
 .tm-rules { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 19; width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 100px); display: flex; flex-direction: column;
   padding: 14px 16px; background: var(--surface-solid); border: var(--border-w) solid var(--surface-border); border-radius: var(--corner-card); box-shadow: var(--shadow-1), 0 12px 32px rgb(0 0 0 / 0.25); }

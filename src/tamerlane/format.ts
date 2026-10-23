@@ -36,3 +36,6 @@ export function whiteBarPercent(scoreForMover: number, winIn: number | null, mov
 }
 
 export const isWinScore = (s: number) => Math.abs(s) > WIN - 1000;
+
+/** Checkered board style: a1 is dark, as on a chess board. Citadels are outside the pattern. */
+export const isDarkSquare = (file: number, rank: number) => (file + rank) % 2 === 0;

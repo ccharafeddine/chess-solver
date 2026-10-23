@@ -24,6 +24,11 @@ const SETUP_NOTE: Record<StartArray, string> = {
   feminine: 'Bland\u2019s second array: king, general and vizier on the back rank, pawn of kings on f2.',
   third: 'From Ibn Arabshah\u2019s manuscripts: like the feminine, but rank 2 runs rook, knight, war engine, picket, giraffe.',
 };
+const BOARD_STYLE_KEY = 'chess-solver-tamerlane-board';
+type BoardStyle = 'plain' | 'checkered';
+function savedBoardStyle(): BoardStyle {
+  try { return localStorage.getItem(BOARD_STYLE_KEY) === 'checkered' ? 'checkered' : 'plain'; } catch { return 'plain'; }
+}
 function savedSetup(): StartArray {
   try {
     const v = localStorage.getItem(SETUP_KEY);
@@ -64,6 +69,11 @@ interface Props {
 export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMultiPVChange }: Props) {
   const [game, setGame] = useState<Game>(() => ({ startFen: startFen(savedSetup()), moves: [], cursor: 0 }));
   const [pendingSetup, setPendingSetup] = useState<StartArray | null>(null);
+  const [boardStyle, setBoardStyleState] = useState<BoardStyle>(savedBoardStyle);
+  const setBoardStyle = (v: BoardStyle) => {
+    setBoardStyleState(v);
+    try { localStorage.setItem(BOARD_STYLE_KEY, v); } catch { /* private mode: not remembered */ }
+  };
   const [flipped, setFlipped] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [tool, setTool] = useState<number | 'remove' | null>(null);
@@ -265,6 +275,7 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
           <TamerlaneBoard
             board={pos.board}
             flipped={flipped}
+            checkered={boardStyle === 'checkered'}
             boardWidth={boardWidth}
             selected={selected}
             targets={targets}
@@ -424,6 +435,23 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
             </div>
           </div>
           <p className="tm-setup-note">{SETUP_NOTE[pos.array]}</p>
+          <div className="tm-setup-row tm-style-row" id="tm-board-style">
+            <div className="notation-label">Board</div>
+            <div className="lines-selector" role="radiogroup" aria-label="Board style">
+              {(['plain', 'checkered'] as const).map((v) => (
+                <button
+                  key={v}
+                  role="radio"
+                  aria-checked={boardStyle === v}
+                  className={`lines-btn ck-mode-btn ${boardStyle === v ? 'lines-btn-active' : ''}`}
+                  onClick={() => setBoardStyle(v)}
+                  title={v === 'plain' ? 'One colour for every square, as on the historical boards' : 'Two-tone squares, easier to read diagonals on'}
+                >
+                  {v === 'plain' ? 'Plain (historical)' : 'Checkered'}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="notation-label">Position</div>
           <form className="fen-row" onSubmit={(e) => { e.preventDefault(); loadFen(fenDraft.text); }}>
             <input
