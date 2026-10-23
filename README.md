@@ -84,6 +84,7 @@ A **Tamerlane** tab plays Tamerlane chess (Shatranj al-Kabir, "great chess"), th
 
 - **Ranked best moves** with evaluations: `+1.00` is about one pawn ahead for the side to move, and "Win in 3" is a forced win. Click a line to play it; hover it to see it on the board.
 - **Three starting setups**: the masculine array (the default), the feminine array and the third array, under **Starting setup**. The choice is saved in the position text and remembered for next time; switching starts a new game, and asks first if the game has moves or edits.
+- **Board style**: **Plain (historical)**, the default, as the sources describe an uncheckered board, or **Checkered**, with two-tone squares in the theme's colours (a1 dark) for easier reading of diagonals. The citadels keep a hatched fill and a heavier edge in the checkered style. The choice is remembered.
 - **Set up any position**: pick a colour and a piece under the board (every piece and pawn, including each stage of the pawn of pawns), or paste position text.
 - **Play vs engine** as White or Black, with optional hints, plus **Undo**, **Flip**, a move list, **Rules** and a **Tour** with live examples.
 - Pieces are drawn for this app in the same style as its chess set, with names and how each one moves on hover. Pawns are small copies of their own piece, as the historical sets made them; the pawn of pawns carries a 1, 2 or 3 badge for its stage.
