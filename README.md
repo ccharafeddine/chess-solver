@@ -74,6 +74,107 @@ A **Checkers** tab (top of the window) analyses American checkers / English drau
 
 The engine is written for this app and runs in a Web Worker: alpha-beta search with iterative deepening, a transposition table, killer and history move ordering, and a capture extension. Move generation is checked against the published perft counts (depth 1 to 8 from the start: 7, 49, 302, 1469, 7361, 36768, 179740, 845931). There are no endgame tables yet; small king endings are solved by search instead.
 
+## Tamerlane
+
+A **Tamerlane** tab plays Tamerlane chess (Shatranj al-Kabir, "great chess"), the large chess of Timur's time: an 11 x 10 board plus two citadels, 28 pieces a side, and a different pawn for every piece.
+
+<p align="center">
+  <img src="docs/screenshot-tamerlane.png" width="850" alt="The Tamerlane tab in the Matte theme: the 11 by 10 board with its two citadels, the start position, and the engine's ranked moves" />
+</p>
+
+- **Ranked best moves** with evaluations: `+1.00` is about one pawn ahead for the side to move, and "Win in 3" is a forced win. Click a line to play it; hover it to see it on the board.
+- **Set up any position**: pick a colour and a piece under the board (every piece and pawn, including each stage of the pawn of pawns), or paste position text.
+- **Play vs engine** as White or Black, with optional hints, plus **Undo**, **Flip**, a move list, **Rules** and a **Tour** with live examples.
+- Pieces are drawn for this app in the same style as its chess set, with names and how each one moves on hover. Pawns are small copies of their own piece, as the historical sets made them; the pawn of pawns carries a 1, 2 or 3 badge for its stage.
+
+### The rule set
+
+The rules follow Hans Bodlaender's [Tamerlane chess page on chessvariants.com](https://www.chessvariants.com/historic.dir/tamerlane.html), which draws on H. J. R. Murray's *A History of Chess* (1913) and John Gollon's *Chess Variations: Ancient, Regional and Modern* (1968). Details were checked against [Wikipedia's summary](https://en.wikipedia.org/wiki/Tamerlane_chess) of Cazaux and Knowlton's *A World of Chess* (2017). Where the sources disagree or say nothing, the app's choice is marked "Our choice". The same text is in the tab's Rules panel.
+
+#### Board and setup
+
+- An uncheckered board of 11 files (a to k) and 10 ranks, plus two citadels: White’s to the right of k2 and Black’s to the left of a9. 112 squares in all.
+- Each side has 28 pieces: king, general, vizier, two each of giraffe, picket, knight, rook, elephant, camel and war engine, and 11 pawns.
+- White, from a to k. Rank 1: elephant, gap, camel, gap, war engine, gap, war engine, gap, camel, gap, elephant. Rank 2: rook, knight, picket, giraffe, general, king, vizier, giraffe, picket, knight, rook. Rank 3: pawns of pawns, war engines, camels, elephants, generals, kings, viziers, giraffes, pickets, knights and rooks.
+- Black is the same array turned around, so both kings start on the f-file. This is the first of the three historical arrays (the one on chessvariants.com). White moves first.
+
+#### How the pieces move
+
+- King: one step any way.
+- General (ferz): one step diagonally.
+- Vizier (wazir): one step straight.
+- Giraffe: one step diagonally, then at least three squares straight on in one of the two directions that step pointed. It cannot jump: every square it passes must be empty.
+- Picket (tali’a): like a chess bishop, but always at least two squares. A piece right next to it blocks that diagonal.
+- Knight: like a chess knight.
+- Rook: like a chess rook.
+- Elephant (alfil): jumps exactly two squares diagonally.
+- Camel: jumps three squares one way and one to the side (a long knight).
+- War engine (dabbaba): jumps exactly two squares straight.
+- Pawns: one step forward, take one step diagonally forward. No double first step and no en passant. There is no castling.
+
+#### Pawns and promotion
+
+- Every pawn belongs to a piece and is drawn as a small copy of it. On the last rank it becomes that piece: the pawn of rooks becomes a rook, the pawn of camels a camel, and so on.
+- The pawn of kings becomes a prince, which moves like a king and is royal.
+
+#### The pawn of pawns
+
+- First time on the last rank it stays there and cannot be taken (badge 1).
+- From there it may jump to any square from which, as a pawn, it forks two enemy pieces, or attacks an enemy piece that has no move at all. Whatever stood on that square, friend or foe, is removed. It cannot jump onto a royal piece or a citadel. Our choice: the jump is allowed, not forced (chessvariants.com says "may"; some summaries say "must"), and "cannot escape" is read as "has no move", which the app can check exactly.
+- Then it moves as a pawn again (badge 2). Second time on the last rank it is sent at once to the pawn of kings’ start square, f3 for White or f8 for Black. Our choice, since the sources are silent: whatever stands there is removed, but it cannot be sent onto a royal piece, so that step is not allowed while one stands there.
+- Third run (badge 3): on the last rank it becomes an adventitious king.
+
+#### Kings, princes and adventitious kings
+
+- The king, prince and adventitious king are all royal. While you have two or more, any of them may be left attacked and taken like a normal piece; once you are down to one, it must be kept out of check.
+- Once a game, when your king is in check (and it is your only royal piece), you may swap it with any of your own pieces instead of moving. Our choice: only when in check, as chessvariants.com has it (some summaries also allow it against stalemate), and a pawn may not be swapped onto its own last rank.
+
+#### Citadels
+
+- If your king steps into the enemy citadel, the game is drawn at once. Only the king may go there; no other piece may enter the enemy citadel.
+- Your own citadel is closed to everything except your adventitious king, which cannot be taken while it is inside and so keeps the enemy king out.
+- Our choice: the draw is automatic. Cazaux and Knowlton add a variant where a king with a prince or adventitious king may swap with it there and play on; the app does not use it.
+
+#### Winning and drawing
+
+- Checkmate your opponent’s last royal piece to win.
+- Stalemate also wins: a player with no legal move loses, in check or not.
+- No bare-king rule (Gollon assumes none), no repetition or 50-move rule. The only draw is a king in the enemy citadel. The engine scores repeating a position as level so it does not go round in circles; that is an engine habit, not a rule.
+
+#### Position text
+
+Ten ranks from 10 down to 1, separated by `/`; White in upper case, Black in lower case; numbers for runs of empty squares. Pieces: `K` king, `H` prince, `A` adventitious king, `F` general, `V` vizier, `G` giraffe, `T` picket, `N` knight, `R` rook, `E` elephant, `C` camel, `W` war engine. Pawns are two letters, `P` plus the piece they belong to (`PR` pawn of rooks, `PK` pawn of kings, ...); the pawn of pawns is `PP`, then `P1` waiting on the last rank, `P2` and `P3` on its second and third runs. Then the side to move (`w`/`b`), the king swaps still unused (`wb`, `w`, `b` or `-`), and what is in White's and Black's citadels (`-,-`). The start position:
+
+```
+e1c1w1w1c1e/rntgvkfgtnr/prpnptpgpvpkpfpepcpwpp/11/11/11/11/PPPWPCPEPFPKPVPGPTPNPR/RNTGFKVGTNR/E1C1W1W1C1E w wb -,-
+```
+
+### The engine
+
+Written for this app and run in a Web Worker: negamax alpha-beta with principal-variation search, iterative deepening, a transposition table, killer and history move ordering, a check extension and a capture-only quiescence search. It ranks 1, 3 or 5 moves and reports after every finished depth.
+
+Material values (100 = one pawn) are worked out, not looked up, because there are no well-established published values for these pieces:
+
+| Piece | Value | Where it comes from |
+| --- | ---: | --- |
+| Elephant | 135 | Short-range: 300 x average moves on an empty Tamerlane board / the knight's (2.62 / 5.85) |
+| War engine | 165 | Same rule (3.24 / 5.85) |
+| General | 170 | Same rule (3.27 / 5.85) |
+| Vizier | 185 | Same rule (3.62 / 5.85) |
+| Picket | 240 | A chess bishop (325) x its moves / a bishop's on this board (8.73 / 12.0) |
+| Camel | 265 | Short-range rule (5.16 / 5.85) |
+| Knight | 300 | The anchor, as in chess |
+| Prince, adventitious king | 400 | A king's moves by the short-range rule (6.89, so 353) plus 50 for being a spare royal piece |
+| Giraffe | 440 | The rook (500) x its moves / the rook's (16.8 / 19.0) |
+| Rook | 500 | Kept at its chess value |
+| Pawns | 100 | The pawn of kings and pawn of pawns 120 (special promotions); the waiting pawn of pawns 150 (it cannot be taken) |
+
+Long-range pieces are anchored to chess rather than scaled by raw mobility, since an empty-board count overrates pieces that are usually blocked. Pawns also gain a little for each rank advanced and, close to the last rank, part of the worth of what they will become. These are reasoned estimates, not tuned or proven values.
+
+### How the move generator is checked
+
+`src/tamerlane/rules.test.ts` checks every piece's moves by hand on small positions, every special rule (each pawn-of-pawns stage, the king swap, citadels, two royal pieces, checkmate and stalemate), and perft counts. From the start position the counts are 24, 576, 14,518 and 365,893 for depths 1 to 4; eleven special positions are checked to depth 3. [Fairy-Stockfish does not support Tamerlane chess](https://github.com/fairy-stockfish/Fairy-Stockfish/issues/818), so there are no outside reference numbers; instead every count was matched against `scripts/tamerlane_perft_check.py`, a separately written move counter (`python3 scripts/tamerlane_perft_check.py "<position text>" <depth>`). Both follow the same reading of the rules, so the check catches coding mistakes, not a different reading of the sources.
+
 ## Quick Start (Development)
 
 ```bash
@@ -227,6 +328,7 @@ The v1.1.1 portable `.exe` was a 304 MB download. electron-builder was packing e
 - PGN import follows the main line. Variations, comments, and annotations are dropped, and export writes that main line back out.
 - Opening names come from a table of common positions in the app, not a full opening book.
 - There is no online play and no engine-versus-engine mode.
+- Tamerlane: only the first of the three historical starting arrays is offered (others can be set up by hand), and the engine has no opening book or endgame tables. Its piece values are reasoned estimates, not tuned ones.
 
 Still to do: code signing and notarization, and PGN variations and comments.
 
