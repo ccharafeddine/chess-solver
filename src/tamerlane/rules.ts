@@ -33,7 +33,19 @@ export interface Position {
   turn: Side;
   /** Bit 1: White may still swap its king; bit 2: Black may. */
   swaps: number;
+  /** Which historical starting array the game began from (it decides where a second-run pawn of pawns is sent). */
+  array: StartArray;
 }
+
+/** The three historical starting arrays (Bland 1850 reported the first two; the third is in Ibn Arabshah's manuscripts). */
+export type StartArray = 'masculine' | 'feminine' | 'third';
+export const START_ARRAYS: StartArray[] = ['masculine', 'feminine', 'third'];
+export const DEFAULT_ARRAY: StartArray = 'masculine';
+export const ARRAY_LABEL: Record<StartArray, string> = {
+  masculine: 'Masculine (standard)',
+  feminine: 'Feminine',
+  third: 'Third (Arabshah)',
+};
 
 /** kind: 0 normal, 1 king swap, 2 pawn-of-pawns jump. */
 export interface Move {
@@ -73,8 +85,14 @@ export function squareName(s: number): string {
 /** The citadel a side's king must reach to force a draw (the other side's own citadel). */
 export const enemyCitadel = (side: Side) => (side === WHITE ? B_CITADEL : W_CITADEL);
 export const ownCitadel = (side: Side) => (side === WHITE ? W_CITADEL : B_CITADEL);
-/** Square a second-run pawn of pawns is sent to: the pawn of kings' start (f3 / f8). */
-export const kingPawnHome = (side: Side) => (side === WHITE ? sq(5, 2) : sq(5, 7));
+/**
+ * Square a second-run pawn of pawns is sent to: the pawn of kings' start square in the
+ * array being played (f3 / f8 in the masculine array, f2 / f9 in the other two).
+ */
+export const kingPawnHome = (side: Side, array: StartArray = DEFAULT_ARRAY) => {
+  const r = array === 'masculine' ? 2 : 1;
+  return side === WHITE ? sq(5, r) : sq(5, 9 - r);
+};
 const lastRank = (side: Side) => (side === WHITE ? RANKS - 1 : 0);
 
 const ORTH: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -142,28 +160,33 @@ for (let s = 0; s < SQUARES; s++) {
   GIRAFFE_ROUTES.push(routes);
 }
 
-// ---------- start position ----------
-// White, from a to k. Black is the same array turned 180 degrees.
-const BACK = [ELEPHANT, 0, CAMEL, 0, ENGINE, 0, ENGINE, 0, CAMEL, 0, ELEPHANT];
-const SECOND = [ROOK, KNIGHT, PICKET, GIRAFFE, GENERAL, KING, VIZIER, GIRAFFE, PICKET, KNIGHT, ROOK];
+// ---------- start positions ----------
+// White, from a to k, ranks 1 to 3. Black is the same array turned 180 degrees.
+// In the feminine and third arrays the pawn of kings stands on f2 and f3 is empty.
+const MASC_BACK = [ELEPHANT, 0, CAMEL, 0, ENGINE, 0, ENGINE, 0, CAMEL, 0, ELEPHANT];
+const FEM_BACK = [ELEPHANT, 0, CAMEL, 0, GENERAL, KING, VIZIER, 0, CAMEL, 0, ELEPHANT];
 const PAWNS = [PP_FRESH, P_ENGINE, P_CAMEL, P_ELEPHANT, P_GENERAL, P_KING, P_VIZIER, P_GIRAFFE, P_PICKET, P_KNIGHT, P_ROOK];
+const PAWNS_KP_BACK = PAWNS.map((t) => (t === P_KING ? 0 : t));
+export const ARRAY_ROWS: Record<StartArray, number[][]> = {
+  masculine: [MASC_BACK, [ROOK, KNIGHT, PICKET, GIRAFFE, GENERAL, KING, VIZIER, GIRAFFE, PICKET, KNIGHT, ROOK], PAWNS],
+  feminine: [FEM_BACK, [ROOK, KNIGHT, PICKET, GIRAFFE, ENGINE, P_KING, ENGINE, GIRAFFE, PICKET, KNIGHT, ROOK], PAWNS_KP_BACK],
+  third: [FEM_BACK, [ROOK, KNIGHT, ENGINE, PICKET, GIRAFFE, P_KING, GIRAFFE, PICKET, ENGINE, KNIGHT, ROOK], PAWNS_KP_BACK],
+};
 
-export function emptyPosition(turn: Side = WHITE): Position {
-  return { board: new Int8Array(SQUARES), turn, swaps: 3 };
+export function emptyPosition(turn: Side = WHITE, array: StartArray = DEFAULT_ARRAY): Position {
+  return { board: new Int8Array(SQUARES), turn, swaps: 3, array };
 }
-export function startPosition(): Position {
-  const p = emptyPosition();
-  for (let f = 0; f < FILES; f++) {
-    p.board[sq(f, 0)] = BACK[f];
-    p.board[sq(f, 1)] = SECOND[f];
-    p.board[sq(f, 2)] = PAWNS[f];
-    p.board[sq(10 - f, 9)] = -BACK[f];
-    p.board[sq(10 - f, 8)] = -SECOND[f];
-    p.board[sq(10 - f, 7)] = -PAWNS[f];
-  }
+export function startPosition(array: StartArray = DEFAULT_ARRAY): Position {
+  const p = emptyPosition(WHITE, array);
+  ARRAY_ROWS[array].forEach((row, r) => {
+    for (let f = 0; f < FILES; f++) {
+      p.board[sq(f, r)] = row[f];
+      p.board[sq(10 - f, 9 - r)] = -row[f];
+    }
+  });
   return p;
 }
-export const clonePosition = (p: Position): Position => ({ board: new Int8Array(p.board), turn: p.turn, swaps: p.swaps });
+export const clonePosition = (p: Position): Position => ({ board: new Int8Array(p.board), turn: p.turn, swaps: p.swaps, array: p.array });
 
 /** What a pawn becomes on reaching the last rank (pawn of pawns handled separately). */
 export function promotesTo(t: number): number {
@@ -331,7 +354,7 @@ export function pieceMoves(p: Position, s: number, out: Move[] = []): Move[] {
     if (t === PP_THIRD) { push(out, b, s, to, v, ADVKING * side); return; }
     if (t === PP_SECOND) {
       // Sent at once to the pawn of kings' start square, removing whatever is there unless it is royal.
-      const home = kingPawnHome(side);
+      const home = kingPawnHome(side, p.array);
       const there = b[home];
       if (there !== 0 && isRoyalType(Math.abs(there))) return;
       out.push({ from: s, to, kind: 0, piece: v, captured: b[to], result: 0, sendTo: home, sendCaptured: there });
@@ -535,7 +558,7 @@ export function pawnMoveText(t: number): string {
   if (t === P_KING) return 'Steps forward one, takes one diagonally forward. Becomes a prince (a second royal piece) on the last rank.';
   if (t === PP_FRESH) return 'Steps forward one, takes diagonally. On the last rank it waits there and cannot be taken, then may jump to a forking square.';
   if (t === PP_WAITING) return 'Cannot be taken. May jump to any square where it forks two enemy pieces or attacks one that cannot move, removing whatever was there.';
-  if (t === PP_SECOND) return 'Second run. On reaching the last rank it is sent back to the pawn of kings\u2019 start square (f3 or f8).';
+  if (t === PP_SECOND) return 'Second run. On reaching the last rank it is sent back to the pawn of kings\u2019 start square: f3 or f8 in the masculine setup, f2 or f9 in the feminine and third.';
   if (t === PP_THIRD) return 'Third run. On reaching the last rank it becomes an adventitious king.';
   return `Steps forward one, takes one diagonally forward. Becomes a ${PIECE_NAME[promotesTo(t)].toLowerCase()} on the last rank.`;
 }
@@ -559,7 +582,8 @@ export function moveNotation(m: Move): string {
  * Position text: ten ranks from 10 down to 1, '/' between them, pieces as their
  * codes (upper case White, lower case Black, pawns as two letters such as PR),
  * numbers for runs of empty squares; then side to move (w/b), the king swaps
- * still available (w, b, both or -), and the citadels' contents (White's,Black's).
+ * still available (w, b, both or -), the citadels' contents (White's,Black's),
+ * and the starting setup (masculine, feminine or third; masculine if left out).
  */
 export function toFen(p: Position): string {
   const b = p.board;
@@ -578,7 +602,7 @@ export function toFen(p: Position): string {
   }
   const cit = (s: number) => { const v = b[s]; if (!v) return '-'; const c = PIECE_CODE[Math.abs(v)]; return v > 0 ? c : c.toLowerCase(); };
   const swaps = `${p.swaps & 1 ? 'w' : ''}${p.swaps & 2 ? 'b' : ''}` || '-';
-  return `${rows.join('/')} ${p.turn === WHITE ? 'w' : 'b'} ${swaps} ${cit(W_CITADEL)},${cit(B_CITADEL)}`;
+  return `${rows.join('/')} ${p.turn === WHITE ? 'w' : 'b'} ${swaps} ${cit(W_CITADEL)},${cit(B_CITADEL)} ${p.array}`;
 }
 
 export type FenResult = { ok: true; value: Position } | { ok: false; error: string };
@@ -632,6 +656,9 @@ export function parseFen(text: string, check = true): FenResult {
     if (!v) return { ok: false, error: `"${c}" is not a piece code.` };
     p.board[sqr] = v;
   }
+  const array = parts[4] ?? DEFAULT_ARRAY;
+  if (!START_ARRAYS.includes(array as StartArray)) return { ok: false, error: `Starting setup must be ${START_ARRAYS.join(', ')} (got "${array}").` };
+  p.array = array as StartArray;
   return check ? validate(p) : { ok: true, value: p };
 }
 
@@ -659,3 +686,4 @@ export function validate(p: Position): FenResult {
 }
 
 export const START_FEN = toFen(startPosition());
+export const startFen = (array: StartArray) => toFen(startPosition(array));

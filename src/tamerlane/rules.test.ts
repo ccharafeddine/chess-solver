@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyMove, gameResult, generateMoves, inCheck, moveNotation, parseFen, perft, squareName, startPosition, toFen,
-  B_CITADEL, W_CITADEL, START_FEN, BLACK, WHITE,
+  B_CITADEL, W_CITADEL, START_FEN, START_ARRAYS, BLACK, WHITE, startFen,
   type Position,
 } from './rules';
 
 /** Build position text from a square → code map (upper case White, lower case Black). */
-function fen(pieces: Record<string, string>, turn = 'w', swaps = 'wb', cits = '-,-'): string {
+function fen(pieces: Record<string, string>, turn = 'w', swaps = 'wb', cits = '-,-', array = ''): string {
   const rows: string[] = [];
   for (let r = 10; r >= 1; r--) {
     let row = '', e = 0;
@@ -19,7 +19,7 @@ function fen(pieces: Record<string, string>, turn = 'w', swaps = 'wb', cits = '-
     if (e) row += e;
     rows.push(row);
   }
-  return `${rows.join('/')} ${turn} ${swaps} ${cits}`;
+  return `${rows.join('/')} ${turn} ${swaps} ${cits}${array ? ` ${array}` : ''}`;
 }
 const pos = (text: string): Position => {
   const r = parseFen(text);
@@ -40,8 +40,10 @@ describe('start position', () => {
     const white = [...p.board].filter((v) => v > 0).length;
     const black = [...p.board].filter((v) => v < 0).length;
     expect([white, black]).toEqual([28, 28]);
-    expect(START_FEN).toBe('e1c1w1w1c1e/rntgvkfgtnr/prpnptpgpvpkpfpepcpwpp/11/11/11/11/PPPWPCPEPFPKPVPGPTPNPR/RNTGFKVGTNR/E1C1W1W1C1E w wb -,-');
+    expect(START_FEN).toBe('e1c1w1w1c1e/rntgvkfgtnr/prpnptpgpvpkpfpepcpwpp/11/11/11/11/PPPWPCPEPFPKPVPGPTPNPR/RNTGFKVGTNR/E1C1W1W1C1E w wb -,- masculine');
     expect(toFen(pos(START_FEN))).toBe(START_FEN);
+    // Older position text without the setup field still loads, as the masculine array.
+    expect(toFen(pos(START_FEN.replace(/ masculine$/, '')))).toBe(START_FEN);
   });
 
   it('opens with 24 moves for White', () => {
@@ -50,6 +52,65 @@ describe('start position', () => {
       'Fe2-d1', 'Fe2-f1', 'Kf2-f1',
       'a3-a4', 'b3-b4', 'c3-c4', 'd3-d4', 'e3-e4', 'f3-f4', 'g3-g4', 'h3-h4', 'i3-i4', 'j3-j4', 'k3-k4',
     ]));
+  });
+});
+
+describe('the three starting arrays', () => {
+  // Transcribed by hand from the diagrams in Cazaux & Knowlton (2017) as shown on
+  // Wikipedia's "Great chess" page; Black is White's array turned 180 degrees.
+  const ARRAYS: Record<string, string> = {
+    masculine: 'e1c1w1w1c1e/rntgvkfgtnr/prpnptpgpvpkpfpepcpwpp/11/11/11/11/PPPWPCPEPFPKPVPGPTPNPR/RNTGFKVGTNR/E1C1W1W1C1E w wb -,- masculine',
+    feminine: 'e1c1vkf1c1e/rntgwpkwgtnr/prpnptpgpv1pfpepcpwpp/11/11/11/11/PPPWPCPEPF1PVPGPTPNPR/RNTGWPKWGTNR/E1C1FKV1C1E w wb -,- feminine',
+    third: 'e1c1vkf1c1e/rnwtgpkgtwnr/prpnptpgpv1pfpepcpwpp/11/11/11/11/PPPWPCPEPF1PVPGPTPNPR/RNWTGPKGTWNR/E1C1FKV1C1E w wb -,- third',
+  };
+  for (const a of START_ARRAYS) {
+    it(`${a}: matches the hand transcription, 28 pieces a side`, () => {
+      const p = startPosition(a);
+      expect(startFen(a)).toBe(ARRAYS[a]);
+      expect(toFen(pos(ARRAYS[a]))).toBe(ARRAYS[a]);
+      expect([[...p.board].filter((v) => v > 0).length, [...p.board].filter((v) => v < 0).length]).toEqual([28, 28]);
+      for (let s = 0; s < 110; s++) expect(p.board[109 - s] + p.board[s]).toBe(0); // 180-degree turn
+    });
+  }
+
+  it('feminine opens with 24 moves for White (counted by hand)', () => {
+    expect(names(startPosition('feminine'))).toEqual(sorted([
+      'Cc1-b4', 'Cc1-d4', 'Ci1-h4', 'Ci1-j4', 'Nb2-a4', 'Nb2-c4', 'Nb2-d1', 'Nj2-h1', 'Nj2-i4', 'Nj2-k4',
+      'We2-e4', 'Wg2-g4', 'Vg1-h1', 'f2-f3',
+      'a3-a4', 'b3-b4', 'c3-c4', 'd3-d4', 'e3-e4', 'g3-g4', 'h3-h4', 'i3-i4', 'j3-j4', 'k3-k4',
+    ]));
+  });
+
+  // Checked against scripts/tamerlane_perft_check.py (python3 scripts/tamerlane_perft_check.py "<text>" 3).
+  const counts: [string, number[]][] = [
+    ['masculine', [24, 576, 14518]],
+    ['feminine', [24, 576, 14494]],
+    ['third', [32, 980, 30641]],
+  ];
+  for (const [a, ns] of counts) {
+    ns.forEach((n, i) => it(`${a} start, depth ${i + 1} = ${n}`, () => expect(perft(pos(ARRAYS[a]), i + 1)).toBe(n)));
+  }
+
+  it('in the feminine and third arrays a second-run pawn of pawns is sent to f2 / f9', () => {
+    const w = pos(fen({ e1: 'K', b9: 'P2', c10: 'n', f2: 'w', k10: 'k', h4: 'pv' }, 'w', 'wb', '-,-', 'feminine'));
+    expect(generateMoves(w).filter((m) => m.sendTo >= 0).map((m) => [moveNotation(m), squareName(m.sendTo)]))
+      .toEqual([['b9-b10\u2192f2', 'f2'], ['b9xc10\u2192f2', 'f2']]);
+    const b = pos(fen({ a1: 'K', j2: 'p2', f9: 'W', k10: 'k' }, 'b', 'wb', '-,-', 'feminine'));
+    expect(generateMoves(b).filter((m) => m.sendTo >= 0).map((m) => squareName(m.sendTo))).toEqual(['f9']);
+  });
+
+  const special: [string, string, number[]][] = [
+    ['feminine: second run sent to f2', fen({ e1: 'K', b9: 'P2', c10: 'n', f2: 'w', k10: 'k', h4: 'pv' }, 'w', 'wb', '-,-', 'feminine'), [6, 53, 345]],
+    ['third: second run blocked by a royal on f2', fen({ g1: 'K', b9: 'P2', f10: 'k', f2: 'h', a4: 'pp' }, 'w', 'wb', '-,-', 'third'), [4, 48, 325]],
+    ['feminine: Black second run sent to f9', fen({ a1: 'K', j2: 'p2', f9: 'W', k10: 'k' }, 'b', 'wb', '-,-', 'feminine'), [4, 21, 136]],
+  ];
+  for (const [name, text, ns] of special) {
+    ns.forEach((n, i) => it(`${name}, depth ${i + 1} = ${n}`, () => expect(perft(pos(text), i + 1)).toBe(n)));
+  }
+
+  it('rejects an unknown starting setup', () => {
+    const r = parseFen(START_FEN.replace('masculine', 'mixed'));
+    expect(r.ok).toBe(false);
   });
 });
 
@@ -206,7 +267,7 @@ describe('kings, citadels and results', () => {
 
 describe('position text', () => {
   it('round-trips citadels, swaps and every pawn stage', () => {
-    const t = fen({ a1: 'K', b10: 'k', c3: 'PP', d10: 'P1', e5: 'P2', f6: 'p3', g4: 'H' }, 'b', 'w', 'A,-');
+    const t = fen({ a1: 'K', b10: 'k', c3: 'PP', d10: 'P1', e5: 'P2', f6: 'p3', g4: 'H' }, 'b', 'w', 'A,-', 'third');
     expect(toFen(pos(t))).toBe(t);
   });
   it('rejects a broken position in plain words', () => {

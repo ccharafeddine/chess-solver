@@ -132,7 +132,7 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
   };
 
   const editSquare = (s: number) => {
-    const next: Position = { board: new Int8Array(pos.board), turn: pos.turn, swaps: pos.swaps };
+    const next: Position = { board: new Int8Array(pos.board), turn: pos.turn, swaps: pos.swaps, array: pos.array };
     if (tool === 'remove') next.board[s] = 0;
     else if (tool !== null) {
       let t = tool;
@@ -248,7 +248,7 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
         <div className="board-controls" id="tm-controls">
           <button
             className="control-btn turn-btn"
-            onClick={() => loadPosition({ board: pos.board, turn: (-pos.turn) as Side, swaps: pos.swaps })}
+            onClick={() => loadPosition({ board: pos.board, turn: (-pos.turn) as Side, swaps: pos.swaps, array: pos.array })}
             disabled={mode === 'play'}
             title="Switch the side to move"
           >

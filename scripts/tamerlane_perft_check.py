@@ -16,8 +16,16 @@ LEAP = {'F': [(1,1),(1,-1),(-1,1),(-1,-1)], 'V': [(1,0),(-1,0),(0,1),(0,-1)],
         'W': [(2,0),(-2,0),(0,2),(0,-2)]}
 KDIRS = [(a,b) for a in (-1,0,1) for b in (-1,0,1) if (a,b)!=(0,0)]
 
+# Rank (0-based, White's view) of the pawn of kings' start square; set by parse().
+KP_RANK = 2
+
 def parse(fen):
-    rows, turn, swaps, cits = fen.split()
+    global KP_RANK
+    fields = fen.split()
+    rows, turn, swaps, cits = fields[:4]
+    array = fields[4] if len(fields) > 4 else 'masculine'
+    assert array in ('masculine', 'feminine', 'third'), array
+    KP_RANK = 2 if array == 'masculine' else 1
     B = {}
     for i, row in enumerate(rows.split('/')):
         r = 9 - i; f = 0; j = 0
@@ -133,7 +141,7 @@ def piece_moves(B, sq):
         if t == 'PP': nb[g] = (side, 'P1')
         elif t == 'P3': nb[g] = (side, 'A')
         elif t == 'P2':
-            home = (5, 2) if side == 1 else (5, 7)
+            home = (5, KP_RANK) if side == 1 else (5, 9 - KP_RANK)
             if home in B and B[home][1] in ROYAL: return
             nb.pop(g, None); nb[home] = (side, 'P3')
         else: nb[g] = (side, PROMO[t])

@@ -292,7 +292,7 @@ function winInOf(score: number): number | null {
 
 /** Ranks the legal moves. Reports after every finished depth; returns the deepest complete ranking. */
 export function analyse(input: Position, opts: SearchOptions = {}): SearchInfo {
-  const p: Position = { board: new Int8Array(input.board), turn: input.turn, swaps: input.swaps };
+  const p: Position = { board: new Int8Array(input.board), turn: input.turn, swaps: input.swaps, array: input.array };
   const multiPV = Math.max(1, opts.multiPV ?? 1);
   const maxDepth = Math.min(opts.maxDepth ?? 40, 40);
   const start = Date.now();
