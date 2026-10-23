@@ -22,7 +22,7 @@ const SETUP_KEY = 'chess-solver-tamerlane-setup';
 const SETUP_NOTE: Record<StartArray, string> = {
   masculine: 'Standard. The best-known array (Bland 1850), the one chessvariants.com and Wikipedia show.',
   feminine: 'Bland\u2019s second array: king, general and vizier on the back rank, pawn of kings on f2.',
-  third: 'From Ibn Arabshah\u2019s manuscripts: like the feminine, with war engines and pickets swapped.',
+  third: 'From Ibn Arabshah\u2019s manuscripts: like the feminine, but rank 2 runs rook, knight, war engine, picket, giraffe.',
 };
 function savedSetup(): StartArray {
   try {

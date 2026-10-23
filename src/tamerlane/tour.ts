@@ -30,7 +30,7 @@ export const TAMERLANE_TOUR: TourStep[] = [
   {
     target: 'tm-setup',
     title: 'Three starting setups',
-    body: 'Three historical arrays are known. Masculine is the standard one. Feminine puts the general, king and vizier on the back rank and the pawn of kings on f2. The third, from Ibn Arabshah\u2019s manuscripts, also swaps the war engines and pickets. Switching starts a new game.',
+    body: 'Three historical arrays are known. Masculine is the standard one. Feminine puts the general, king and vizier on the back rank and the pawn of kings on f2. The third, from Ibn Arabshah\u2019s manuscripts, is like the feminine but moves the war engines out to c2 and i2, next to the knights. Switching starts a new game.',
     fen: FEMININE_FEN,
   },
   {
