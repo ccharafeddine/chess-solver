@@ -1,5 +1,7 @@
 /** Tamerlane tour: each step points at part of the screen and can load a live example. */
-import { START_FEN } from './rules';
+import { START_FEN, startFen } from './rules';
+
+const FEMININE_FEN = startFen('feminine');
 
 export interface TourStep {
   target: string; // element id
@@ -16,7 +18,7 @@ export const TAMERLANE_TOUR: TourStep[] = [
   {
     target: 'tm-board',
     title: 'The board',
-    body: 'Tamerlane chess, the great chess of Timur\u2019s time: 11 by 10 squares, 28 pieces a side, and two extra squares, the citadels, sticking out on the left and right. White moves first.',
+    body: 'Tamerlane chess, the great chess of Timur\u2019s time: 11 by 10 squares, 28 pieces a side, and two extra squares, the citadels, sticking out on the left and right. White moves first. This is the masculine array, the best-known of the three.',
     fen: START_FEN,
   },
   {
@@ -24,6 +26,12 @@ export const TAMERLANE_TOUR: TourStep[] = [
     title: 'Best moves, ranked',
     body: 'The engine ranks the moves. +1.00 means about a pawn ahead; "Win in 3" means a forced win. Click a line to play it, or hover it to see it on the board.',
     fen: START_FEN,
+  },
+  {
+    target: 'tm-setup',
+    title: 'Three starting setups',
+    body: 'Three historical arrays are known. Masculine is the standard one. Feminine puts the general, king and vizier on the back rank and the pawn of kings on f2. The third, from Ibn Arabshah\u2019s manuscripts, also swaps the war engines and pickets. Switching starts a new game.',
+    fen: FEMININE_FEN,
   },
   {
     target: 'tm-board',

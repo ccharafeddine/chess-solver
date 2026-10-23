@@ -40,6 +40,14 @@ describe('Tamerlane tour', () => {
     expect(gameResult(applyMove(r.value, a9))?.winner).toBe(1);
   });
 
+  it('the setup step shows the feminine array, and the tour ends back on the masculine one', () => {
+    const step = TAMERLANE_TOUR.find((s) => s.title === 'Three starting setups')!;
+    const r = parseFen(step.fen!);
+    expect(r.ok && r.value.array).toBe('feminine');
+    const later = TAMERLANE_TOUR.slice(TAMERLANE_TOUR.indexOf(step) + 1).filter((s) => s.fen);
+    expect(later.every((s) => { const q = parseFen(s.fen!); return q.ok && q.value.array === 'masculine'; })).toBe(true);
+  });
+
   it('the rules list covers every topic', () => {
     expect(RULE_SECTIONS.map((s) => s.title)).toEqual([
       'Board and setup', 'How the pieces move', 'Pawns and promotion', 'The pawn of pawns',

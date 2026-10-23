@@ -14,8 +14,12 @@ export const RULE_SECTIONS: RuleSection[] = [
     items: [
       'An uncheckered board of 11 files (a to k) and 10 ranks, plus two citadels: White\u2019s to the right of k2 and Black\u2019s to the left of a9. 112 squares in all.',
       'Each side has 28 pieces: king, general, vizier, two each of giraffe, picket, knight, rook, elephant, camel and war engine, and 11 pawns.',
-      'White, from a to k. Rank 1: elephant, gap, camel, gap, war engine, gap, war engine, gap, camel, gap, elephant. Rank 2: rook, knight, picket, giraffe, general, king, vizier, giraffe, picket, knight, rook. Rank 3: pawns of pawns, war engines, camels, elephants, generals, kings, viziers, giraffes, pickets, knights and rooks.',
-      'Black is the same array turned around, so both kings start on the f-file. This is the first of the three historical arrays (the one on chessvariants.com). White moves first.',
+      'Three historical starting arrays are known; pick one under Starting setup. All three keep every pawn on its own file and keep Black as White\u2019s array turned around, so both kings start on the f-file. White moves first.',
+      'Masculine (the default). White, from a to k. Rank 1: elephant, gap, camel, gap, war engine, gap, war engine, gap, camel, gap, elephant. Rank 2: rook, knight, picket, giraffe, general, king, vizier, giraffe, picket, knight, rook. Rank 3: pawns of pawns, war engines, camels, elephants, generals, kings, viziers, giraffes, pickets, knights and rooks.',
+      'Feminine. Rank 1: elephant, gap, camel, gap, general, king, vizier, gap, camel, gap, elephant. Rank 2: rook, knight, picket, giraffe, war engine, pawn of kings, war engine, giraffe, picket, knight, rook. Rank 3 as in the masculine array, but f3 is empty.',
+      'Third (from Ibn Arabshah\u2019s manuscripts). As the feminine, but rank 2 is rook, knight, war engine, picket, giraffe, pawn of kings, giraffe, picket, war engine, knight, rook.',
+      'Why masculine is the default: Jean-Louis Cazaux calls it the best known; it is the array chessvariants.com gives, the one Wikipedia lists first as "a common one", and the standard board on tamerlanechess.online, a site where people play the game today. The names masculine and feminine come from Nathaniel Bland (1850), who reported the first two; the diagrams here follow Cazaux and Knowlton (2017).',
+      'Our choice: the citadels stay where the sources draw them in every array (White\u2019s right of k2, Black\u2019s left of a9). The Arabshah manuscript in Paris shows its array on a board without citadels.',
     ],
   },
   {
@@ -46,7 +50,7 @@ export const RULE_SECTIONS: RuleSection[] = [
     items: [
       'First time on the last rank it stays there and cannot be taken (badge 1).',
       'From there it may jump to any square from which, as a pawn, it forks two enemy pieces, or attacks an enemy piece that has no move at all. Whatever stood on that square, friend or foe, is removed. It cannot jump onto a royal piece or a citadel. Our choice: the jump is allowed, not forced (chessvariants.com says "may"; some summaries say "must"), and "cannot escape" is read as "has no move", which the app can check exactly.',
-      'Then it moves as a pawn again (badge 2). Second time on the last rank it is sent at once to the pawn of kings\u2019 start square, f3 for White or f8 for Black. Our choice, since the sources are silent: whatever stands there is removed, but it cannot be sent onto a royal piece, so that step is not allowed while one stands there.',
+      'Then it moves as a pawn again (badge 2). Second time on the last rank it is sent at once to the pawn of kings\u2019 start square: f3 for White or f8 for Black in the masculine array, f2 or f9 in the feminine and third, where that pawn starts a rank further back. Our choice, since the sources are silent: whatever stands there is removed, but it cannot be sent onto a royal piece, so that step is not allowed while one stands there.',
       'Third run (badge 3): on the last rank it becomes an adventitious king.',
     ],
   },
