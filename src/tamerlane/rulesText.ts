@@ -6,7 +6,7 @@
 export interface RuleSection { title: string; items: string[] }
 
 export const RULE_SOURCE =
-  'Rules follow Hans Bodlaender\u2019s Tamerlane page on chessvariants.com, which draws on H. J. R. Murray\u2019s A History of Chess (1913) and John Gollon\u2019s Chess Variations (1968), with details checked against the Wikipedia summary of Cazaux and Knowlton\u2019s A World of Chess (2017).';
+  'Rules follow Hans Bodlaender\u2019s Tamerlane page on chessvariants.com, which draws on H. J. R. Murray\u2019s A History of Chess (1913) and John Gollon\u2019s Chess Variations (1968), with details checked against the Wikipedia summary of Cazaux and Knowlton\u2019s A World of Chess (2017). The three starting arrays follow the diagrams from that book and Jean-Louis Cazaux\u2019s page on history.chess.free.fr.';
 
 export const RULE_SECTIONS: RuleSection[] = [
   {
