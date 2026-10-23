@@ -42,8 +42,8 @@ export const TAMERLANE_TOUR: TourStep[] = [
   {
     target: 'tm-board',
     title: 'The pawn of pawns',
-    body: 'The pawn of pawns waits on the last rank and cannot be taken. Then it may jump to a square where it forks two pieces, here e5 against the rook and knight, removing what stood there.',
-    fen: '2P18/5k5/9f1/11/3r1n5/pr10/11/11/5K5/11 w wb -,-',
+    body: 'The pawn of pawns waits on the last rank and cannot be taken. Then it may jump to a square where it forks two pieces, here e5, forking the rook and the picket. Whatever stood on that square is removed.',
+    fen: '2P18/5k5/9f1/11/3r1t5/pr10/11/11/5K5/11 w wb -,-',
     select: 'c10',
   },
   {
