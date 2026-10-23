@@ -83,6 +83,7 @@ A **Tamerlane** tab plays Tamerlane chess (Shatranj al-Kabir, "great chess"), th
 </p>
 
 - **Ranked best moves** with evaluations: `+1.00` is about one pawn ahead for the side to move, and "Win in 3" is a forced win. Click a line to play it; hover it to see it on the board.
+- **Three starting setups**: the masculine array (the default), the feminine array and the third array, under **Starting setup**. The choice is saved in the position text and remembered for next time; switching starts a new game, and asks first if the game has moves or edits.
 - **Set up any position**: pick a colour and a piece under the board (every piece and pawn, including each stage of the pawn of pawns), or paste position text.
 - **Play vs engine** as White or Black, with optional hints, plus **Undo**, **Flip**, a move list, **Rules** and a **Tour** with live examples.
 - Pieces are drawn for this app in the same style as its chess set, with names and how each one moves on hover. Pawns are small copies of their own piece, as the historical sets made them; the pawn of pawns carries a 1, 2 or 3 badge for its stage.
@@ -95,8 +96,16 @@ The rules follow Hans Bodlaender's [Tamerlane chess page on chessvariants.com](h
 
 - An uncheckered board of 11 files (a to k) and 10 ranks, plus two citadels: White’s to the right of k2 and Black’s to the left of a9. 112 squares in all.
 - Each side has 28 pieces: king, general, vizier, two each of giraffe, picket, knight, rook, elephant, camel and war engine, and 11 pawns.
-- White, from a to k. Rank 1: elephant, gap, camel, gap, war engine, gap, war engine, gap, camel, gap, elephant. Rank 2: rook, knight, picket, giraffe, general, king, vizier, giraffe, picket, knight, rook. Rank 3: pawns of pawns, war engines, camels, elephants, generals, kings, viziers, giraffes, pickets, knights and rooks.
-- Black is the same array turned around, so both kings start on the f-file. This is the first of the three historical arrays (the one on chessvariants.com). White moves first.
+- Three historical starting arrays are known; pick one under Starting setup. All three keep every pawn on its own file and keep Black as White’s array turned around, so both kings start on the f-file. White moves first.
+
+| White, a to k | Masculine (default) | Feminine | Third (Ibn Arabshah) |
+| --- | --- | --- | --- |
+| Rank 1 | elephant, –, camel, –, war engine, –, war engine, –, camel, –, elephant | elephant, –, camel, –, general, king, vizier, –, camel, –, elephant | as the feminine |
+| Rank 2 | rook, knight, picket, giraffe, general, king, vizier, giraffe, picket, knight, rook | rook, knight, picket, giraffe, war engine, pawn of kings, war engine, giraffe, picket, knight, rook | rook, knight, war engine, picket, giraffe, pawn of kings, giraffe, picket, war engine, knight, rook |
+| Rank 3 | pawns of pawns, war engines, camels, elephants, generals, kings, viziers, giraffes, pickets, knights, rooks | the same, with f3 empty | the same, with f3 empty |
+
+- Why masculine is the default: Jean-Louis Cazaux [calls it the best known](http://history.chess.free.fr/tamerlane.htm); it is the array [chessvariants.com](https://www.chessvariants.com/historic.dir/tamerlane.html) gives, the one [Wikipedia](https://en.wikipedia.org/wiki/Great_chess#Opening_setup) lists first as "a common one", and the standard board on [tamerlanechess.online](https://www.tamerlanechess.online/en), a site where people play the game today. The names masculine and feminine come from Nathaniel Bland (1850), who reported the first two; the diagrams here follow Cazaux and Knowlton (2017).
+- Our choice: the citadels stay where the sources draw them in every array (White’s right of k2, Black’s left of a9). The Arabshah manuscript in Paris shows its array on a board without citadels.
 
 #### How the pieces move
 
@@ -121,7 +130,7 @@ The rules follow Hans Bodlaender's [Tamerlane chess page on chessvariants.com](h
 
 - First time on the last rank it stays there and cannot be taken (badge 1).
 - From there it may jump to any square from which, as a pawn, it forks two enemy pieces, or attacks an enemy piece that has no move at all. Whatever stood on that square, friend or foe, is removed. It cannot jump onto a royal piece or a citadel. Our choice: the jump is allowed, not forced (chessvariants.com says "may"; some summaries say "must"), and "cannot escape" is read as "has no move", which the app can check exactly.
-- Then it moves as a pawn again (badge 2). Second time on the last rank it is sent at once to the pawn of kings’ start square, f3 for White or f8 for Black. Our choice, since the sources are silent: whatever stands there is removed, but it cannot be sent onto a royal piece, so that step is not allowed while one stands there.
+- Then it moves as a pawn again (badge 2). Second time on the last rank it is sent at once to the pawn of kings’ start square: f3 for White or f8 for Black in the masculine array, f2 or f9 in the feminine and third, where that pawn starts a rank further back. Our choice, since the sources are silent: whatever stands there is removed, but it cannot be sent onto a royal piece, so that step is not allowed while one stands there.
 - Third run (badge 3): on the last rank it becomes an adventitious king.
 
 #### Kings, princes and adventitious kings
@@ -143,10 +152,12 @@ The rules follow Hans Bodlaender's [Tamerlane chess page on chessvariants.com](h
 
 #### Position text
 
-Ten ranks from 10 down to 1, separated by `/`; White in upper case, Black in lower case; numbers for runs of empty squares. Pieces: `K` king, `H` prince, `A` adventitious king, `F` general, `V` vizier, `G` giraffe, `T` picket, `N` knight, `R` rook, `E` elephant, `C` camel, `W` war engine. Pawns are two letters, `P` plus the piece they belong to (`PR` pawn of rooks, `PK` pawn of kings, ...); the pawn of pawns is `PP`, then `P1` waiting on the last rank, `P2` and `P3` on its second and third runs. Then the side to move (`w`/`b`), the king swaps still unused (`wb`, `w`, `b` or `-`), and what is in White's and Black's citadels (`-,-`). The start position:
+Ten ranks from 10 down to 1, separated by `/`; White in upper case, Black in lower case; numbers for runs of empty squares. Pieces: `K` king, `H` prince, `A` adventitious king, `F` general, `V` vizier, `G` giraffe, `T` picket, `N` knight, `R` rook, `E` elephant, `C` camel, `W` war engine. Pawns are two letters, `P` plus the piece they belong to (`PR` pawn of rooks, `PK` pawn of kings, ...); the pawn of pawns is `PP`, then `P1` waiting on the last rank, `P2` and `P3` on its second and third runs. Then the side to move (`w`/`b`), the king swaps still unused (`wb`, `w`, `b` or `-`), what is in White's and Black's citadels (`-,-`), and the starting setup (`masculine`, `feminine` or `third`; text without it is read as masculine). The setup matters after the start too, because it decides where a second-run pawn of pawns is sent. The three start positions:
 
 ```
-e1c1w1w1c1e/rntgvkfgtnr/prpnptpgpvpkpfpepcpwpp/11/11/11/11/PPPWPCPEPFPKPVPGPTPNPR/RNTGFKVGTNR/E1C1W1W1C1E w wb -,-
+e1c1w1w1c1e/rntgvkfgtnr/prpnptpgpvpkpfpepcpwpp/11/11/11/11/PPPWPCPEPFPKPVPGPTPNPR/RNTGFKVGTNR/E1C1W1W1C1E w wb -,- masculine
+e1c1vkf1c1e/rntgwpkwgtnr/prpnptpgpv1pfpepcpwpp/11/11/11/11/PPPWPCPEPF1PVPGPTPNPR/RNTGWPKWGTNR/E1C1FKV1C1E w wb -,- feminine
+e1c1vkf1c1e/rnwtgpkgtwnr/prpnptpgpv1pfpepcpwpp/11/11/11/11/PPPWPCPEPF1PVPGPTPNPR/RNWTGPKGTWNR/E1C1FKV1C1E w wb -,- third
 ```
 
 ### The engine
@@ -173,7 +184,7 @@ Long-range pieces are anchored to chess rather than scaled by raw mobility, sinc
 
 ### How the move generator is checked
 
-`src/tamerlane/rules.test.ts` checks every piece's moves by hand on small positions, every special rule (each pawn-of-pawns stage, the king swap, citadels, two royal pieces, checkmate and stalemate), and perft counts. From the start position the counts are 24, 576, 14,518 and 365,893 for depths 1 to 4; eleven special positions are checked to depth 3. [Fairy-Stockfish does not support Tamerlane chess](https://github.com/fairy-stockfish/Fairy-Stockfish/issues/818), so there are no outside reference numbers; instead every count was matched against `scripts/tamerlane_perft_check.py`, a separately written move counter (`python3 scripts/tamerlane_perft_check.py "<position text>" <depth>`). Both follow the same reading of the rules, so the check catches coding mistakes, not a different reading of the sources.
+`src/tamerlane/rules.test.ts` checks every piece's moves by hand on small positions, every special rule (each pawn-of-pawns stage, the king swap, citadels, two royal pieces, checkmate and stalemate), and perft counts. From the masculine start the counts are 24, 576, 14,518 and 365,893 for depths 1 to 4; from the feminine start 24, 576 and 14,494, and from the third 32, 980 and 30,641, for depths 1 to 3. Fourteen special positions are checked to depth 3, three of them for where a second-run pawn of pawns goes in the feminine and third arrays. [Fairy-Stockfish does not support Tamerlane chess](https://github.com/fairy-stockfish/Fairy-Stockfish/issues/818), so there are no outside reference numbers; instead every count was matched against `scripts/tamerlane_perft_check.py`, a separately written move counter (`python3 scripts/tamerlane_perft_check.py "<position text>" <depth>`). Both follow the same reading of the rules, so the check catches coding mistakes, not a different reading of the sources.
 
 ## Quick Start (Development)
 
@@ -328,7 +339,7 @@ The v1.1.1 portable `.exe` was a 304 MB download. electron-builder was packing e
 - PGN import follows the main line. Variations, comments, and annotations are dropped, and export writes that main line back out.
 - Opening names come from a table of common positions in the app, not a full opening book.
 - There is no online play and no engine-versus-engine mode.
-- Tamerlane: only the first of the three historical starting arrays is offered (others can be set up by hand), and the engine has no opening book or endgame tables. Its piece values are reasoned estimates, not tuned ones.
+- Tamerlane: the engine has no opening book or endgame tables. Its piece values are reasoned estimates, not tuned ones.
 
 Still to do: code signing and notarization, and PGN variations and comments.
 
