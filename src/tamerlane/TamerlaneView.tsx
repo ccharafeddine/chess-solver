@@ -3,6 +3,7 @@ import TamerlaneBoard from './TamerlaneBoard';
 import { TamerlanePiece } from './TamerlanePiece';
 import { formatTamerlaneEval, pieceTitle, tamerlaneEvalClass, whiteBarPercent } from './format';
 import { TamerlaneEngine } from './engine';
+import { DelayedMove } from '../engine/delayedMove';
 import type { WireLine, WorkerReply } from './tamerlane.worker';
 import {
   ADVKING, CAMEL, ELEPHANT, ENGINE, GENERAL, GIRAFFE, KING, KNIGHT, PICKET, PRINCE, ROOK, VIZIER,
@@ -89,6 +90,9 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
   const [rulesOpen, setRulesOpen] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
   const engineRef = useRef<TamerlaneEngine | null>(null);
+  // The engine's move in Play is shown for a moment before it is played. If the
+  // position changes in that moment (Undo, a jump, a new setup), drop it.
+  const [playDelay] = useState(() => new DelayedMove());
 
   const positions = useMemo(() => replay(game, game.cursor), [game]);
   const pos = positions[positions.length - 1];
@@ -106,8 +110,11 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
   useEffect(() => {
     const engine = new TamerlaneEngine();
     engineRef.current = engine;
-    return () => engine.stop();
-  }, []);
+    return () => {
+      engine.stop();
+      playDelay.cancel();
+    };
+  }, [playDelay]);
 
   const playMove = useCallback((m: Move) => {
     setGame((g) => ({ ...g, moves: [...g.moves.slice(0, g.cursor), m], cursor: g.cursor + 1 }));
@@ -125,12 +132,14 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
         setAnalysis({ fen, depth: r.depth, nodes: r.nodes, elapsedMs: r.elapsedMs, lines: r.lines, final: r.type !== 'info', error: r.error });
         if (r.type === 'done' && engineToMove && r.lines[0]) {
           const best = generateMoves(positionFrom(fen)).find((m) => sameWire(m, r.lines[0]));
-          if (best) setTimeout(() => playMove(best), 250);
+          if (best) {
+            playDelay.schedule(() => playMove(best), 250);
+          }
         }
       });
     }, 60);
-    return () => { clearTimeout(timer); engine.stop(); };
-  }, [fen, wantAnalysis, engineToMove, multiPV, thinkTimeSec, historyKeys, playMove, refreshTick]);
+    return () => { clearTimeout(timer); engine.stop(); playDelay.cancel(); };
+  }, [fen, wantAnalysis, engineToMove, multiPV, thinkTimeSec, historyKeys, playMove, refreshTick, playDelay]);
 
   const fresh = analysis && analysis.fen === fen ? analysis : null;
   const lines = fresh && !engineToMove ? fresh.lines : [];

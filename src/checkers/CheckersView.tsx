@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CheckersBoard, { CheckerPiece } from './CheckersBoard';
 import { CheckersEngine } from './engine';
+import { DelayedMove } from '../engine/delayedMove';
 import type { WireLine, WorkerReply } from './checkers.worker';
 import {
   applyMove, startPosition, gameOverMessage, generateMoves, moveNotation, moveTo, parseFen, toFen, BLACK, WHITE,
@@ -79,6 +80,9 @@ export default function CheckersView({ boardWidth, thinkTimeSec, multiPV, onMult
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
   const engineRef = useRef<CheckersEngine | null>(null);
+  // The engine's move in Play is shown for a moment before it is played. If the
+  // position changes in that moment (Undo, a jump, a new setup), drop it.
+  const [playDelay] = useState(() => new DelayedMove());
 
   const positions = useMemo(() => replay(game, game.cursor), [game]);
   const pos = positions[positions.length - 1];
@@ -94,8 +98,11 @@ export default function CheckersView({ boardWidth, thinkTimeSec, multiPV, onMult
   useEffect(() => {
     const engine = new CheckersEngine();
     engineRef.current = engine;
-    return () => engine.stop();
-  }, []);
+    return () => {
+      engine.stop();
+      playDelay.cancel();
+    };
+  }, [playDelay]);
 
   const playMove = useCallback((m: Move) => {
     setGame((g) => ({ ...g, moves: [...g.moves.slice(0, g.cursor), m], cursor: g.cursor + 1 }));
@@ -115,12 +122,14 @@ export default function CheckersView({ boardWidth, thinkTimeSec, multiPV, onMult
         setAnalysis({ fen, depth: r.depth, nodes: r.nodes, elapsedMs: r.elapsedMs, lines: r.lines, final: r.type !== 'info', error: r.error });
         if (r.type === 'done' && engineToMove && r.lines[0]) {
           const best = generateMoves(positionFrom(fen)).find((m) => m.from === r.lines[0].from && m.path.join() === r.lines[0].path.join());
-          if (best) setTimeout(() => playMove(best), 250);
+          if (best) {
+            playDelay.schedule(() => playMove(best), 250);
+          }
         }
       });
     }, 60);
-    return () => { clearTimeout(timer); engine.stop(); };
-  }, [fen, wantAnalysis, engineToMove, multiPV, thinkTimeSec, historyKeys, playMove, refreshTick]);
+    return () => { clearTimeout(timer); engine.stop(); playDelay.cancel(); };
+  }, [fen, wantAnalysis, engineToMove, multiPV, thinkTimeSec, historyKeys, playMove, refreshTick, playDelay]);
 
   const fresh = analysis && analysis.fen === fen ? analysis : null;
   const lines = fresh && !engineToMove ? fresh.lines : [];
