@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { moveListRows } from '../engine/notation';
 
 function MoveButton({
   san,
@@ -24,6 +25,7 @@ function MoveButton({
 
 interface NotationPanelProps {
   fen: string;
+  startFen: string;
   moves: string[];
   cursor: number;
   fenError: string | null;
@@ -36,6 +38,7 @@ interface NotationPanelProps {
 
 export default function NotationPanel({
   fen,
+  startFen,
   moves,
   cursor,
   fenError,
@@ -92,16 +95,7 @@ export default function NotationPanel({
     file.text().then(onImportPgn).catch(() => onImportPgn(''));
   };
 
-  const rows: { number: number; white: string; whitePly: number; black?: string; blackPly?: number }[] = [];
-  for (let i = 0; i < moves.length; i += 2) {
-    rows.push({
-      number: i / 2 + 1,
-      white: moves[i],
-      whitePly: i + 1,
-      black: moves[i + 1],
-      blackPly: moves[i + 1] ? i + 2 : undefined,
-    });
-  }
+  const rows = useMemo(() => moveListRows(startFen, moves), [startFen, moves]);
 
   return (
     <section className="notation-panel" aria-label="Position and game">
@@ -147,8 +141,12 @@ export default function NotationPanel({
         {rows.map((row) => (
           <div key={row.number} className="move-row" role="listitem">
             <span className="move-num">{row.number}.</span>
-            <MoveButton san={row.white} ply={row.whitePly} cursor={cursor} onJump={onJump} />
-            {row.black && row.blackPly !== undefined ? (
+            {row.white !== undefined && row.whitePly !== undefined ? (
+              <MoveButton san={row.white} ply={row.whitePly} cursor={cursor} onJump={onJump} />
+            ) : (
+              <span className="move-san ck-ellipsis" aria-hidden="true">…</span>
+            )}
+            {row.black !== undefined && row.blackPly !== undefined ? (
               <MoveButton san={row.black} ply={row.blackPly} cursor={cursor} onJump={onJump} />
             ) : (
               <span />

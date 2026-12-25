@@ -533,6 +533,7 @@ export default function App() {
           />
           <NotationPanel
             fen={fen}
+            startFen={game.startFen}
             moves={game.moves}
             cursor={game.cursor}
             fenError={fenError}

@@ -4,6 +4,7 @@ import {
   appendMove,
   emptyGame,
   fenAt,
+  moveListRows,
   moveSquares,
   parseFenInput,
   parsePgn,
@@ -126,5 +127,41 @@ describe('fenAt / move list', () => {
     const branched = appendMove(game, 'c5');
     expect(branched.moves).toEqual(['e4', 'c5']);
     expect(branched.cursor).toBe(2);
+  });
+});
+
+describe('moveListRows', () => {
+  it('pairs White and Black moves from the standard start', () => {
+    expect(moveListRows(START_FEN, ['e4', 'e5', 'Nf3'])).toEqual([
+      { number: 1, white: 'e4', whitePly: 1, black: 'e5', blackPly: 2 },
+      { number: 2, white: 'Nf3', whitePly: 3 },
+    ]);
+  });
+
+  it('puts the first move in Black\'s column when Black moves first', () => {
+    const fen = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+    expect(moveListRows(fen, ['Nc6', 'Nf3', 'Nf6'])).toEqual([
+      { number: 1, black: 'Nc6', blackPly: 1 },
+      { number: 2, white: 'Nf3', whitePly: 2, black: 'Nf6', blackPly: 3 },
+    ]);
+  });
+
+  it('numbers rows from the full-move counter of the starting position', () => {
+    const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
+    expect(moveListRows(fen, ['Bb5', 'a6', 'Ba4']).map((r) => r.number)).toEqual([3, 4]);
+    const black = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3';
+    expect(moveListRows(black, ['Nf6', 'd3'])).toEqual([
+      { number: 3, black: 'Nf6', blackPly: 1 },
+      { number: 4, white: 'd3', whitePly: 2 },
+    ]);
+  });
+
+  it('falls back to move 1 when the counter is missing or odd', () => {
+    expect(moveListRows('8/8/8/8/8/8/8/K6k w - -', ['Kb1'])[0].number).toBe(1);
+    expect(moveListRows('8/8/8/8/8/8/8/K6k w - - 0 0', ['Kb1'])[0].number).toBe(1);
+  });
+
+  it('returns no rows for a game with no moves', () => {
+    expect(moveListRows(START_FEN, [])).toEqual([]);
   });
 });

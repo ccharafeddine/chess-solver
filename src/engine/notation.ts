@@ -178,6 +178,45 @@ export function serializePgn(game: GameState): string {
   }
 }
 
+export interface MoveListRow {
+  number: number;
+  white?: string;
+  /** Cursor value that shows the position after White's move. */
+  whitePly?: number;
+  black?: string;
+  /** Cursor value that shows the position after Black's move. */
+  blackPly?: number;
+}
+
+/**
+ * Groups a game's moves into numbered rows for the move list. A game that
+ * starts with Black to move shows "..." in White's column on the first row,
+ * and the numbers follow the full-move counter of the starting position.
+ */
+export function moveListRows(startFen: string, moves: string[]): MoveListRow[] {
+  const fields = startFen.trim().split(/\s+/);
+  const blackFirst = fields[1] === 'b';
+  const parsed = Number.parseInt(fields[5] ?? '1', 10);
+  const firstNumber = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+  const rows: MoveListRow[] = [];
+  moves.forEach((san, i) => {
+    const ply = i + (blackFirst ? 1 : 0);
+    const number = firstNumber + Math.floor(ply / 2);
+    if (ply % 2 === 0) {
+      rows.push({ number, white: san, whitePly: i + 1 });
+      return;
+    }
+    const last = rows[rows.length - 1];
+    if (last && last.number === number && last.black === undefined) {
+      last.black = san;
+      last.blackPly = i + 1;
+    } else {
+      rows.push({ number, black: san, blackPly: i + 1 });
+    }
+  });
+  return rows;
+}
+
 export function emptyGame(startFen: string = START_FEN): GameState {
   return { startFen, moves: [], cursor: 0 };
 }
