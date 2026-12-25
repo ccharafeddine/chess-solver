@@ -98,6 +98,7 @@
 .analysis-line { display: flex; gap: 12px; padding: 11px 16px; border-bottom: var(--border-w) solid var(--line); transition: background 0.15s; }
 .analysis-line:last-child { border-bottom: none; }
 .analysis-line-clickable { cursor: pointer; }
+.analysis-line-clickable:focus-visible { outline: none; box-shadow: inset var(--focus); position: relative; z-index: 1; }
 .analysis-line:hover { background: var(--accent-soft); }
 .line-rank { width: 34px; flex: none; padding-top: 3px; }
 .rank-label { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }

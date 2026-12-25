@@ -310,11 +310,11 @@ The title is set in [Bungee](https://github.com/djrrb/Bungee) (SIL OFL), bundled
 3. Use **Remove** to erase pieces from the board.
 4. Toggle **White/Black to move** to change the side to analyze.
 5. The analysis panel shows the top engine moves with evaluations, tactical motifs, and principal variations. Use the **1 / 3 / 5** selector to trade breadth for depth.
-6. Click any analysis line to play that move on the board.
+6. Click any analysis line to play that move on the board. You can also reach a line with the Tab key and press Enter or Space to play it.
 7. Hover over a line to highlight the move on the board.
 8. Use **Reset** to restore the starting position or **Clear** to empty the board.
 9. Paste a FEN into the **FEN** field in the Position and game panel and press **Load**. **Copy** puts the current position on the clipboard. A FEN the board cannot represent shows an error and does not change the position.
-10. **Import PGN** reads a `.pgn` file. **Paste PGN** does the same from text. The move list starts at the beginning of the game; use the arrows or click a move to step through it. **Export PGN** downloads the current game. Import keeps the main line.
+10. **Import PGN** reads a `.pgn` file. **Paste PGN** does the same from text. The move list starts at the beginning of the game; use the arrows or click a move to step through it. You can also press the Left and Right arrow keys on your keyboard to step back and forward, and Home or End to jump to the start or end (this works on the Checkers and Tamerlane tabs too). **Export PGN** downloads the current game. Import keeps the main line.
 11. Open **Settings** (the gear, top right) to pick a theme and light, dark or system mode, change the engine's think time, check for updates, or see the version under **About**. A dot on the gear and a banner under the header mean a new release is available.
 
 ## How it's built

@@ -4,6 +4,8 @@ import { TamerlanePiece } from './TamerlanePiece';
 import { formatTamerlaneEval, pieceTitle, tamerlaneEvalClass, whiteBarPercent } from './format';
 import { TamerlaneEngine } from './engine';
 import { DelayedMove } from '../engine/delayedMove';
+import { useMoveKeys } from '../useMoveKeys';
+import { cursorAfter, isActivateKey } from '../engine/moveKeys';
 import type { WireLine, WorkerReply } from './tamerlane.worker';
 import {
   ADVKING, CAMEL, ELEPHANT, ENGINE, GENERAL, GIRAFFE, KING, KNIGHT, PICKET, PRINCE, ROOK, VIZIER,
@@ -209,6 +211,8 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
     setGame((g) => ({ ...g, cursor: Math.max(0, Math.min(g.moves.length, cursor)) }));
     setSelected(null);
   };
+  // Left/Right arrows step through the move list, Home/End jump to its ends.
+  useMoveKeys((action) => jump(cursorAfter(action, game.cursor, game.moves.length)));
   // ---------- starting setup ----------
   const applySetup = (array: StartArray) => {
     try { localStorage.setItem(SETUP_KEY, array); } catch { /* private mode: not remembered */ }
@@ -401,7 +405,17 @@ export default function TamerlaneView({ boardWidth, thinkTimeSec, multiPV, onMul
                   <div
                     key={line.notation + i}
                     className="analysis-line analysis-line-clickable"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Play ${line.notation}`}
                     onClick={() => move && humanMayMove && playMove(move)}
+                    onKeyDown={(e) => {
+                      if (!isActivateKey(e.key)) return;
+                      e.preventDefault();
+                      if (move && humanMayMove) playMove(move);
+                    }}
+                    onFocus={() => setHover([line.from, line.to])}
+                    onBlur={() => setHover([])}
                     onMouseEnter={() => setHover([line.from, line.to])}
                     onMouseLeave={() => setHover([])}
                   >

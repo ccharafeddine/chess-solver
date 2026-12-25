@@ -1,6 +1,7 @@
 import type { TacticalMotif } from '../engine/tactics';
 import type { AnalysisMeta } from '../engine/stockfish';
 import { formatEval, evalColor } from '../engine/utils';
+import { isActivateKey } from '../engine/moveKeys';
 
 export interface AnalysisLineDisplay {
   move: string;
@@ -169,7 +170,17 @@ export default function AnalysisPanel({
             <div
               key={line.move}
               className="analysis-line analysis-line-clickable"
+              role="button"
+              tabIndex={0}
+              aria-label={`Play ${line.san}`}
               onClick={() => onMakeMove(line.from, line.to, line.promotion)}
+              onKeyDown={(e) => {
+                if (!isActivateKey(e.key)) return;
+                e.preventDefault();
+                onMakeMove(line.from, line.to, line.promotion);
+              }}
+              onFocus={() => onHighlightMove(line.from, line.to)}
+              onBlur={onClearHighlight}
               onMouseEnter={() => onHighlightMove(line.from, line.to)}
               onMouseLeave={onClearHighlight}
             >

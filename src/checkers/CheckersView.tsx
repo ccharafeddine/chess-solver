@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CheckersBoard, { CheckerPiece } from './CheckersBoard';
 import { CheckersEngine } from './engine';
 import { DelayedMove } from '../engine/delayedMove';
+import { useMoveKeys } from '../useMoveKeys';
+import { cursorAfter, isActivateKey } from '../engine/moveKeys';
 import type { WireLine, WorkerReply } from './checkers.worker';
 import {
   applyMove, startPosition, gameOverMessage, generateMoves, moveNotation, moveTo, parseFen, toFen, BLACK, WHITE,
@@ -205,6 +207,8 @@ export default function CheckersView({ boardWidth, thinkTimeSec, multiPV, onMult
     setSelected(null);
     setPartial([]);
   };
+  // Left/Right arrows step through the move list, Home/End jump to its ends.
+  useMoveKeys((action) => jump(cursorAfter(action, game.cursor, game.moves.length)));
 
   const startPlay = (side: Side) => {
     setMode('play');
@@ -353,7 +357,17 @@ export default function CheckersView({ boardWidth, thinkTimeSec, multiPV, onMult
                   <div
                     key={line.notation + i}
                     className="analysis-line analysis-line-clickable"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Play ${line.notation}`}
                     onClick={() => move && humanMayMove && playMove(move)}
+                    onKeyDown={(e) => {
+                      if (!isActivateKey(e.key)) return;
+                      e.preventDefault();
+                      if (move && humanMayMove) playMove(move);
+                    }}
+                    onFocus={() => setHover([line.from, ...line.path])}
+                    onBlur={() => setHover([])}
                     onMouseEnter={() => setHover([line.from, ...line.path])}
                     onMouseLeave={() => setHover([])}
                   >

@@ -9,6 +9,8 @@ import SettingsMenu, { GearIcon } from './components/SettingsMenu';
 import { useTheme } from './theme/useTheme';
 import logoUrl from './assets/logo.svg';
 import { useUpdateCheck } from './useUpdateCheck';
+import { useMoveKeys } from './useMoveKeys';
+import { cursorAfter } from './engine/moveKeys';
 import type { AnalysisLineDisplay } from './components/AnalysisPanel';
 import { StockfishEngine, THINK_TIME_CHOICES } from './engine/stockfish';
 import type { AnalysisLine, AnalysisMeta } from './engine/stockfish';
@@ -400,6 +402,10 @@ export default function App() {
   const handleFlipBoard = () => {
     setOrientation((o) => (o === 'white' ? 'black' : 'white'));
   };
+
+  // Left/Right arrows step through the move list, Home/End jump to its ends.
+  // Checkers and Tamerlane listen for themselves while their tab is open.
+  useMoveKeys((action) => handleJump(cursorAfter(action, game.cursor, game.moves.length)), tab === 'chess');
 
   const handleReanalyze = useCallback(() => {
     // With no engine there is nothing to rerun: on the web, Retry reloads the
